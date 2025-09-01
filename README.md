@@ -14,7 +14,7 @@ Slackのメンションに反応し、テキストをDifyのChat APIに転送し
 SLACK_BOT_TOKEN=xoxb-********
 SLACK_APP_TOKEN=xapp-********
 DIFY_API_KEY=diffy_********
-# 任意: Dify Chat API のエンドポイント（未指定なら http://localhost/v1）
+# 任意: Dify Chat API のエンドポイント（未指定なら https://api.dify.ai/v1）
 DIFY_API_URL=https://your-dify-host/v1
 # 任意: 明示的にポート指定（未指定なら Bolt のデフォルト）
 PORT=3000
@@ -62,6 +62,33 @@ scripts/start.sh
 kill $(cat run/app.pid)
 ```
 
+## Docker / Docker Compose での起動
+DockerイメージとComposeファイルを同梱しています。`.env` は使わず、起動時に環境変数を渡す汎用構成です。
+
+起動（compose.yml を使用）:
+```
+docker compose -f compose.yml up --build -d
+```
+
+環境変数をワンライナーで渡す例（`bot_alpha` を起動）:
+```
+SLACK_BOT_TOKEN=xoxb-*** \
+SLACK_APP_TOKEN=xapp-*** \
+DIFY_API_KEY=diffy_*** \
+DIFY_API_URL=http://host.docker.internal:port/v1 \
+docker compose -f compose.yml up -d bot_alpha
+```
+
+停止:
+```
+docker compose -f compose.yml down
+```
+
+注意:
+- `DIFY_API_URL` を未指定の場合、アプリは `https://api.dify.ai/v1` を使用します。コンテナ内の `localhost` はコンテナ自身を指すため、ホスト上の Dify に接続する場合は `host.docker.internal` 等に必ず上書きしてください。
+- macOS/Windows は `host.docker.internal` が使用可能です。Linux の場合は Docker デーモンに host-gateway の設定が必要なことがあります。
+- Socket Mode を利用しているためポート公開は不要です。
+
 ## Slack アプリ設定
 1. Basic Information → App-Level Tokensでトークン発行（`connections:write`）
 2. Socket Mode → Enable
@@ -73,7 +100,7 @@ kill $(cat run/app.pid)
 補足：Socket Modeを使うため、EventsのRequest URLは不要です。
 
 ## Dify 設定
-- このボットは既定で `http://localhost/v1/chat-messages` にリクエストします。
+- このボットは既定で `https://api.dify.ai/v1/chat-messages` にリクエストします。
   - 別ホスト/ポート/パスを使う場合は、環境変数 `DIFY_API_URL` で上書きしてください。
 - 送信ペイロードは以下を含みます：
   - `query`: メンション除去後のユーザ入力

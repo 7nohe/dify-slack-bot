@@ -1,0 +1,39 @@
+x-bot-base: &bot-base
+  image: dify-slack-bot:latest
+  build: .
+  restart: unless-stopped
+  # Socket Mode: no ports required
+  # ports:
+  #   - "3000:3000"
+
+services:
+  # === Example instance 1 ===
+  bot_alpha:
+    <<: *bot-base
+    container_name: dify-slack-bot-alpha
+    environment:
+      NODE_ENV: production
+      # Provide these via shell env (no .env). Example:
+      # ALPHA_SLACK_BOT_TOKEN=... ALPHA_SLACK_APP_TOKEN=... ALPHA_DIFY_API_KEY=...
+      SLACK_BOT_TOKEN: ${ALPHA_SLACK_BOT_TOKEN}
+      SLACK_APP_TOKEN: ${ALPHA_SLACK_APP_TOKEN}
+      DIFY_API_KEY: ${ALPHA_DIFY_API_KEY}
+      # Optional. If connecting to Dify on host:
+      # macOS/Windows: host.docker.internal; Linux: host-gateway setup may be required
+      DIFY_API_URL: ${ALPHA_DIFY_API_URL:-https://api.dify.ai/v1}
+
+  # === Example instance 2 ===
+  # bot_beta:
+  #   <<: *bot-base
+  #   container_name: dify-slack-bot-beta
+  #   profiles: ["beta"]
+  #   environment:
+  #     NODE_ENV: production
+  #     # Provide these via shell env (no .env). Example:
+  #     # BETA_SLACK_BOT_TOKEN=... BETA_SLACK_APP_TOKEN=... BETA_DIFY_API_KEY=...
+  #     SLACK_BOT_TOKEN: ${BETA_SLACK_BOT_TOKEN}
+  #     SLACK_APP_TOKEN: ${BETA_SLACK_APP_TOKEN}
+  #     DIFY_API_KEY: ${BETA_DIFY_API_KEY}
+  #     DIFY_API_URL: ${BETA_DIFY_API_URL:-https://api.dify.ai/v1}
+
+  # Add more instances by copying one of the above blocks
