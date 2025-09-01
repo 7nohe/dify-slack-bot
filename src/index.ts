@@ -22,6 +22,7 @@ dotenv.config();
 const slackBotToken = process.env.SLACK_BOT_TOKEN;
 const slackAppToken = process.env.SLACK_APP_TOKEN;
 const difyApiKey = process.env.DIFY_API_KEY;
+const difyApiUrl = process.env.DIFY_API_URL || "http://localhost/v1";
 
 if (!slackBotToken || !slackAppToken) {
   throw new Error("SLACK_BOT_TOKEN and SLACK_APP_TOKEN must be set in environment");
@@ -69,7 +70,7 @@ app.event(
     const mention = botUserId ? `<@${botUserId}>` : "";
     const query = mention ? text.replace(mention, "").trim() : text.trim();
 
-    const url = "http://localhost/v1/chat-messages"; // Dify API endpoint
+    const url = `${difyApiUrl}/chat-messages`;
 
     const payload = {
       query,

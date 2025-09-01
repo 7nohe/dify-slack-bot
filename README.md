@@ -14,6 +14,8 @@ Slackのメンションに反応し、テキストをDifyのChat APIに転送し
 SLACK_BOT_TOKEN=xoxb-********
 SLACK_APP_TOKEN=xapp-********
 DIFY_API_KEY=diffy_********
+# 任意: Dify Chat API のエンドポイント（未指定なら http://localhost/v1）
+DIFY_API_URL=https://your-dify-host/v1
 # 任意: 明示的にポート指定（未指定なら Bolt のデフォルト）
 PORT=3000
 ```
@@ -71,8 +73,8 @@ kill $(cat run/app.pid)
 補足：Socket Modeを使うため、EventsのRequest URLは不要です。
 
 ## Dify 設定
-- このボットは `http://localhost/v1/chat-messages` にリクエストします。
-  - 別ホスト/ポートを使う場合は、`src/index.ts` のエンドポイントを変更してください。
+- このボットは既定で `http://localhost/v1/chat-messages` にリクエストします。
+  - 別ホスト/ポート/パスを使う場合は、環境変数 `DIFY_API_URL` で上書きしてください。
 - 送信ペイロードは以下を含みます：
   - `query`: メンション除去後のユーザ入力
   - `response_mode`: `blocking`
